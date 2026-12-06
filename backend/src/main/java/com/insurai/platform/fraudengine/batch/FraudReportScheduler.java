@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 
+
 /**
  * Triggers the fraud-report job nightly at midnight for the previous day.
  */
