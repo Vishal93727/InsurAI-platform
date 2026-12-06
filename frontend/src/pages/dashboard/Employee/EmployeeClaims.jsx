@@ -31,8 +31,6 @@ export default function EmployeeClaims({
   const [sortBy, setSortBy] = useState("newest");
   const [fileUploadProgress, setFileUploadProgress] = useState({});
 
-
-
   useEffect(() => {
   if (policies.length > 0 && !selectedPolicyId) {
     setSelectedPolicyId(String(policies[0].id));
