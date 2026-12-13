@@ -45,12 +45,15 @@ class CallerResolverTest {
     private static final RoleLookup NOT_STAFF = subject -> Optional.empty();
 
     @Test
-    @DisplayName("portal roles map onto core roles: ADMIN->MANAGER, HR->ASSESSOR, AGENT->AGENT, EMPLOYEE->CUSTOMER")
+    @DisplayName("platform roles map onto core roles: ADMIN->MANAGER, HR/CLAIMS_OFFICER->ASSESSOR, FRAUD_INVESTIGATOR->INVESTIGATOR, AGENT->AGENT, EMPLOYEE/POLICYHOLDER->CUSTOMER")
     void platformRolesMapToCoreRoles() {
         assertThat(resolve(NOT_STAFF, token(ISSUER, "ADMIN")).role()).isEqualTo(Role.MANAGER);
         assertThat(resolve(NOT_STAFF, token(ISSUER, "HR")).role()).isEqualTo(Role.ASSESSOR);
         assertThat(resolve(NOT_STAFF, token(ISSUER, "AGENT")).role()).isEqualTo(Role.AGENT);
         assertThat(resolve(NOT_STAFF, token(ISSUER, "EMPLOYEE")).role()).isEqualTo(Role.CUSTOMER);
+        assertThat(resolve(NOT_STAFF, token(ISSUER, "POLICYHOLDER")).role()).isEqualTo(Role.CUSTOMER);
+        assertThat(resolve(NOT_STAFF, token(ISSUER, "CLAIMS_OFFICER")).role()).isEqualTo(Role.ASSESSOR);
+        assertThat(resolve(NOT_STAFF, token(ISSUER, "FRAUD_INVESTIGATOR")).role()).isEqualTo(Role.INVESTIGATOR);
         assertThat(resolve(NOT_STAFF, token(ISSUER, "hr")).role()).as("case-insensitive").isEqualTo(Role.ASSESSOR);
     }
 

@@ -3,6 +3,20 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). The portal's earlier release history
 (0.x, before the merge) is kept in [docs/history/portal-changelog.md](docs/history/portal-changelog.md).
 
+## [Unreleased] - ClaimFlow groundwork
+
+### Added
+- Claim fraud rule engine (Strategy/Factory, five rules, versioned rule set, explainable signals): domain only.
+- AI document-extraction logic (strict parser, grounding check, injection guard, redaction, bounded repair loop,
+  rule-based fallback, discrepancy checker, grounded summarizer) with an evaluation set and synthetic sample PDFs.
+- Claim review workflow rules: `NEEDS_INFORMATION`, cleared investigations, `RoutingPolicy`, `Role.INVESTIGATOR`.
+- Migration `V4__claimflow.sql` (identity, members, fingerprints, fraud rules, AI, review, append-only audit,
+  notifications, unique settlement reference) and `scripts/dev` runners for the domain tests and migrations.
+- `docs/CLAIMFLOW-STATUS.md`.
+
+### Not yet wired
+All of the above is built and tested in isolation; nothing is connected to controllers or `ClaimService` yet.
+
 ## [1.0.0] - unreleased
 
 First release of the combined platform: the InsurAI portal and frontend, the ClaimPilot policy and claims core, and

@@ -28,7 +28,7 @@ public record Caller(String subject, Role role) {
      */
     public boolean canSee(String holderSubject, String agentSubject) {
         return switch (role) {
-            case ASSESSOR, MANAGER -> true;
+            case ASSESSOR, MANAGER, INVESTIGATOR -> true;
             case AGENT -> subject.equals(agentSubject) || subject.equals(holderSubject);
             case CUSTOMER -> subject.equals(holderSubject);
         };

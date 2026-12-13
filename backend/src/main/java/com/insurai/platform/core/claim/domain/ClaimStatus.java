@@ -16,7 +16,14 @@ import java.util.Set;
  *                -> ASSESSMENT -> APPROVED -----------------> SETTLED
  *                              -> INVESTIGATION -> APPROVED -> SETTLED
  *                              -> REJECTED       -> REJECTED
+ *
+ * ASSESSMENT <-> NEEDS_INFORMATION   a reviewer asks the claimant for more; the answer returns it to assessment
+ * INVESTIGATION -> NEEDS_INFORMATION | ASSESSMENT   an investigation can ask, or be cleared back to the officer
+ * NEEDS_INFORMATION -> REJECTED      the claimant never supplied what was needed
  * </pre>
+ *
+ * <p>STP_APPROVED (an automatic decision) stays in the machine, but the platform's routing policy switches it
+ * off by default: a person decides every claim.
  */
 public enum ClaimStatus {
     FNOL,
@@ -24,6 +31,7 @@ public enum ClaimStatus {
     STP_APPROVED,
     ASSESSMENT,
     INVESTIGATION,
+    NEEDS_INFORMATION,
     APPROVED,
     REJECTED,
     SETTLED;
@@ -33,8 +41,9 @@ public enum ClaimStatus {
     static {
         NEXT.put(FNOL, EnumSet.of(TRIAGE));
         NEXT.put(TRIAGE, EnumSet.of(STP_APPROVED, ASSESSMENT));
-        NEXT.put(ASSESSMENT, EnumSet.of(INVESTIGATION, APPROVED, REJECTED));
-        NEXT.put(INVESTIGATION, EnumSet.of(APPROVED, REJECTED));
+        NEXT.put(ASSESSMENT, EnumSet.of(INVESTIGATION, NEEDS_INFORMATION, APPROVED, REJECTED));
+        NEXT.put(INVESTIGATION, EnumSet.of(ASSESSMENT, NEEDS_INFORMATION, APPROVED, REJECTED));
+        NEXT.put(NEEDS_INFORMATION, EnumSet.of(ASSESSMENT, REJECTED));
         NEXT.put(STP_APPROVED, EnumSet.of(SETTLED));
         NEXT.put(APPROVED, EnumSet.of(SETTLED));
         NEXT.put(REJECTED, EnumSet.noneOf(ClaimStatus.class));

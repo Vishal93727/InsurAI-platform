@@ -78,6 +78,27 @@ public record Claim(
         return with(status.moveTo(ClaimStatus.INVESTIGATION));
     }
 
+    /** A reviewer needs something from the claimant; nobody can assess or approve until it arrives. */
+    public Claim needsInformation() {
+        return with(status.moveTo(ClaimStatus.NEEDS_INFORMATION));
+    }
+
+    /** The claimant answered: back to the assessors. */
+    public Claim informationProvided() {
+        if (status != ClaimStatus.NEEDS_INFORMATION) {
+            throw new DomainConflictException("not-waiting", "this claim is not waiting for information; it is " + status);
+        }
+        return with(status.moveTo(ClaimStatus.ASSESSMENT));
+    }
+
+    /** The investigator found nothing to act on: the claim returns to the officer to decide. */
+    public Claim investigationCleared() {
+        if (status != ClaimStatus.INVESTIGATION) {
+            throw new DomainConflictException("not-investigating", "this claim is not under investigation; it is " + status);
+        }
+        return with(status.moveTo(ClaimStatus.ASSESSMENT));
+    }
+
     public Claim approved(Instant at) {
         if (assessedMinor == null || assessedMinor == 0) {
             throw new DomainRuleException("not-assessed", "a claim needs a positive assessed amount before approval");

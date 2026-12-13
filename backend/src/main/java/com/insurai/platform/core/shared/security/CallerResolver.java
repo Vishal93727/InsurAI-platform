@@ -22,7 +22,8 @@ import org.springframework.web.method.support.ModelAndViewContainer;
  * <ol>
  *   <li>the staff table - an explicit assignment by a manager always wins;</li>
  *   <li>for tokens issued by this platform only, the {@code role} claim: ADMIN becomes MANAGER, HR becomes
- *       ASSESSOR, AGENT stays AGENT. Tokens from any other issuer never get a role from their claims;</li>
+ *       ASSESSOR (as is CLAIMS_OFFICER), FRAUD_INVESTIGATOR becomes INVESTIGATOR, AGENT stays AGENT. Tokens
+ *       from any other issuer never get a role from their claims;</li>
  *   <li>otherwise CUSTOMER.</li>
  * </ol>
  */
@@ -62,9 +63,10 @@ public class CallerResolver implements HandlerMethodArgumentResolver {
         }
         return switch (claim.trim().toUpperCase(Locale.ROOT)) {
             case "ADMIN" -> Role.MANAGER;
-            case "HR" -> Role.ASSESSOR;
+            case "HR", "CLAIMS_OFFICER" -> Role.ASSESSOR;
+            case "FRAUD_INVESTIGATOR" -> Role.INVESTIGATOR;
             case "AGENT" -> Role.AGENT;
-            default -> Role.CUSTOMER;
+            default -> Role.CUSTOMER;   // POLICYHOLDER, EMPLOYEE and anything unknown
         };
     }
 }

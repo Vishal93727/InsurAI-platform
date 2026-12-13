@@ -13,6 +13,11 @@ They share one deployable, one PostgreSQL database, one Kafka and Redis, one ide
 login is accepted by every module) and one observability stack. They remain separate bounded contexts: an
 ArchUnit test fails the build if one module starts importing another.
 
+> **ClaimFlow work in progress.** This repository is being extended into the ClaimFlow claims platform. The fraud
+> rule engine, the AI extraction logic, the claim-workflow rules and the database schema are built and tested, but not
+> yet wired into the running application, and the new frontend is not started. See
+> [docs/CLAIMFLOW-STATUS.md](docs/CLAIMFLOW-STATUS.md) for exactly what exists and what is pending.
+
 > **Status of the merge.** See [docs/MERGE-NOTES.md](docs/MERGE-NOTES.md) for exactly what was combined, what was
 > changed and why, what was verified and what has not yet been run.
 
@@ -185,3 +190,8 @@ Each module documents its own (see the module notes). The ones that matter most 
   another's notifications. Carried over from the original portal.
 - `spring-webmvc` 6.2.x has two open CVEs with fixes only in 7.0. They need XSLT views or view fragments over
   SSE, which none of the modules use; they are waived in `.trivyignore` until a move to Spring Boot 4.
+
+## Licence
+
+MIT. The three source projects carry three different copyright holders and all three notices are kept; see
+[LICENSE](LICENSE), [NOTICE.md](NOTICE.md) and [`licenses/`](licenses/).

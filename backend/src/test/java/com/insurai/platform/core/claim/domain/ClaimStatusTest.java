@@ -21,17 +21,24 @@ class ClaimStatusTest {
                 }
             }
         }
-        assertThat(edges).isEqualTo(10);
+        // 10 original edges + the review workflow: ASSESSMENT->NEEDS_INFORMATION, INVESTIGATION->ASSESSMENT,
+        // INVESTIGATION->NEEDS_INFORMATION, NEEDS_INFORMATION->ASSESSMENT, NEEDS_INFORMATION->REJECTED.
+        assertThat(edges).isEqualTo(15);
         assertThat(FNOL.canMoveTo(TRIAGE)).isTrue();
         assertThat(TRIAGE.canMoveTo(STP_APPROVED)).isTrue();
         assertThat(ASSESSMENT.canMoveTo(INVESTIGATION)).isTrue();
         assertThat(INVESTIGATION.canMoveTo(APPROVED)).isTrue();
         assertThat(STP_APPROVED.canMoveTo(SETTLED)).isTrue();
+        assertThat(ASSESSMENT.canMoveTo(NEEDS_INFORMATION)).isTrue();
+        assertThat(INVESTIGATION.canMoveTo(ASSESSMENT)).isTrue();
+        assertThat(INVESTIGATION.canMoveTo(NEEDS_INFORMATION)).isTrue();
+        assertThat(NEEDS_INFORMATION.canMoveTo(ASSESSMENT)).isTrue();
+        assertThat(NEEDS_INFORMATION.canMoveTo(REJECTED)).isTrue();
     }
 
     @Test
     void noShortcutsToMoney() {
-        for (ClaimStatus s : EnumSet.of(FNOL, TRIAGE, ASSESSMENT, INVESTIGATION, REJECTED, SETTLED)) {
+        for (ClaimStatus s : EnumSet.of(FNOL, TRIAGE, ASSESSMENT, INVESTIGATION, NEEDS_INFORMATION, REJECTED, SETTLED)) {
             assertThat(s.canMoveTo(SETTLED)).as(s.name()).isFalse();
         }
         assertThatThrownBy(() -> FNOL.moveTo(APPROVED)).isInstanceOf(DomainConflictException.class)
