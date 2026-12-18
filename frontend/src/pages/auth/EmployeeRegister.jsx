@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AuthLayout from "./components/AuthLayout";
 import empAuthImage from "../../assets/emp-auth-image.png";
@@ -10,6 +10,7 @@ const initialFormData = {
   employeeId: "",
   name: "",
   email: "",
+  phoneNumber: "",
   password: "",
 };
 
@@ -20,6 +21,68 @@ export default function EmployeeRegister() {
   const [alert, setAlert] = useState({ text: "", tone: "success" });
   const [loading, setLoading] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState(0);
+  const [phoneChallengeId, setPhoneChallengeId] = useState("");
+  const [phoneVerificationToken, setPhoneVerificationToken] = useState("");
+  const [verificationCode, setVerificationCode] = useState("");
+  const [phoneLoading, setPhoneLoading] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return undefined;
+    const timer = setTimeout(() => setResendCooldown((remaining) => remaining - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
+  const handlePhoneNumberChange = (value) => {
+    setFormData((current) => ({ ...current, phoneNumber: value }));
+    setPhoneChallengeId("");
+    setPhoneVerificationToken("");
+    setVerificationCode("");
+    setResendCooldown(0);
+    setAlert({ text: "", tone: "success" });
+  };
+
+  const sendPhoneVerificationCode = async () => {
+    setPhoneLoading(true);
+    setAlert({ text: "", tone: "success" });
+    try {
+      const response = await API.post("/auth/phone-verification/send", {
+        phoneNumber: formData.phoneNumber,
+      });
+      setPhoneChallengeId(response.data.challengeId);
+      setResendCooldown(60);
+      setAlert({ text: "Verification code sent to your mobile number.", tone: "success" });
+    } catch (error) {
+      const message = error.response?.data?.message || error.response?.data;
+      setAlert({
+        text: typeof message === "string" ? message : "Could not send the verification code. Please try again.",
+        tone: "error",
+      });
+    } finally {
+      setPhoneLoading(false);
+    }
+  };
+
+  const verifyPhoneNumber = async () => {
+    setPhoneLoading(true);
+    setAlert({ text: "", tone: "success" });
+    try {
+      const response = await API.post("/auth/phone-verification/verify", {
+        challengeId: phoneChallengeId,
+        code: verificationCode,
+      });
+      setPhoneVerificationToken(response.data.verificationToken);
+      setAlert({ text: "Mobile number verified.", tone: "success" });
+    } catch (error) {
+      const message = error.response?.data?.message || error.response?.data;
+      setAlert({
+        text: typeof message === "string" ? message : "The code could not be verified. Please try again.",
+        tone: "error",
+      });
+    } finally {
+      setPhoneLoading(false);
+    }
+  };
 
   const checkPasswordStrength = (password) => {
     let strength = 0;
@@ -46,6 +109,10 @@ export default function EmployeeRegister() {
 
   const handleRegister = async (event) => {
     event.preventDefault();
+    if (!phoneVerificationToken) {
+      setAlert({ text: "Verify your mobile number before creating your account.", tone: "error" });
+      return;
+    }
     setLoading(true);
     setAlert({ text: "", tone: "success" });
 
@@ -55,6 +122,8 @@ export default function EmployeeRegister() {
         employeeId: formData.employeeId,
         name: formData.name,
         email: formData.email,
+        phoneNumber: formData.phoneNumber,
+        phoneVerificationToken,
         password: formData.password,
       });
 
@@ -67,6 +136,10 @@ export default function EmployeeRegister() {
       // Reset form
       setFormData(initialFormData);
       setPasswordStrength(0);
+      setPhoneChallengeId("");
+      setPhoneVerificationToken("");
+      setVerificationCode("");
+      setResendCooldown(0);
 
       // Redirect to login after 2 seconds
       setTimeout(() => {
@@ -171,6 +244,69 @@ export default function EmployeeRegister() {
         </div>
 
         <div className="auth-field">
+          <label className="auth-field__label" htmlFor="employee-phone">
+            Mobile number
+          </label>
+          <input
+            id="employee-phone"
+            type="tel"
+            autoComplete="tel"
+            className="auth-field__input"
+            placeholder="+14155552671"
+            value={formData.phoneNumber}
+            onChange={(e) => handlePhoneNumberChange(e.target.value)}
+            required
+            disabled={Boolean(phoneVerificationToken)}
+          />
+          <span className="auth-field__hint">Include your country code, for example +1 or +91.</span>
+          {phoneVerificationToken ? (
+            <div className="auth-verification__status" role="status">Mobile number verified</div>
+          ) : phoneChallengeId ? (
+            <div className="auth-verification">
+              <label className="auth-field__label" htmlFor="employee-phone-code">
+                Verification code
+              </label>
+              <input
+                id="employee-phone-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                className="auth-field__input"
+                placeholder="6-digit code"
+                value={verificationCode}
+                onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                required
+              />
+              <button
+                type="button"
+                className="auth-btn auth-btn--secondary"
+                onClick={verifyPhoneNumber}
+                disabled={phoneLoading || verificationCode.length !== 6}
+              >
+                {phoneLoading ? "Verifying..." : "Verify mobile number"}
+              </button>
+              <button
+                type="button"
+                className="auth-btn auth-btn--secondary"
+                onClick={sendPhoneVerificationCode}
+                disabled={phoneLoading || resendCooldown > 0}
+              >
+                {resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : "Resend code"}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="auth-btn auth-btn--secondary auth-verification__send"
+              onClick={sendPhoneVerificationCode}
+              disabled={phoneLoading || !formData.phoneNumber}
+            >
+              {phoneLoading ? "Sending code..." : "Send verification code"}
+            </button>
+          )}
+        </div>
+
+        <div className="auth-field">
           <label className="auth-field__label" htmlFor="employee-password">
             Password
           </label>
@@ -238,7 +374,11 @@ export default function EmployeeRegister() {
           )}
         </div>
 
-        <button type="submit" className="auth-btn auth-btn--primary" disabled={loading}>
+        <button
+          type="submit"
+          className="auth-btn auth-btn--primary"
+          disabled={loading || !phoneVerificationToken}
+        >
           {loading ? (
             <>
               <InlineSpinner size="sm" variant="white" />

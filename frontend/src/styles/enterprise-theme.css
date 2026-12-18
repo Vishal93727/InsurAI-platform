@@ -378,6 +378,23 @@
   color: #16a34a;
 }
 
+.auth-verification {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.auth-verification__send {
+  margin-top: 0.75rem;
+}
+
+.auth-verification__status {
+  margin-top: 0.5rem;
+  color: #16a34a;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 /* Notice/Info Banner */
 .auth-notice {
   display: flex;

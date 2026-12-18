@@ -74,8 +74,9 @@ class PlatformSecurityConfig {
                     a.requestMatchers("/v1/**").authenticated();
 
                     // ---- portal: public entry points ------------------------------------------------------
-                    a.requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register", "/auth/forgot-password",
-                            "/admin/login", "/hr/login", "/agent/login").permitAll();
+                    a.requestMatchers(HttpMethod.POST, "/auth/login", "/auth/login/verify", "/auth/register",
+                            "/auth/phone-verification/send", "/auth/phone-verification/verify",
+                            "/auth/forgot-password", "/admin/login", "/hr/login", "/agent/login").permitAll();
                     a.requestMatchers(HttpMethod.POST, "/auth/reset-password/*").permitAll();
                     // Uploaded claim documents are opened by plain links/iframes, which cannot send a bearer header.
                     a.requestMatchers(HttpMethod.GET, "/api/files/**", "/uploads/**").permitAll();
@@ -142,8 +143,16 @@ class PlatformSecurityConfig {
      */
     static BearerTokenResolver publicPathAwareResolver() {
         DefaultBearerTokenResolver delegate = new DefaultBearerTokenResolver();
-        List<String> exact = List.of("/auth/login", "/auth/register", "/auth/forgot-password",
-                "/admin/login", "/hr/login", "/agent/login");
+        List<String> exact = List.of(
+                "/auth/login",
+                "/auth/login/verify",
+                "/auth/register",
+                "/auth/phone-verification/send",
+                "/auth/phone-verification/verify",
+                "/auth/forgot-password",
+                "/admin/login",
+                "/hr/login",
+                "/agent/login");
         return (HttpServletRequest request) -> {
             String path = request.getServletPath();
             if (exact.contains(path) || path.startsWith("/auth/reset-password/")

@@ -2,6 +2,8 @@ package com.insurai.platform.portal.model;
 
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -35,6 +37,14 @@ public class Employee {
 
     @Column(unique = true, nullable = false)
     private String email;
+
+    @JsonIgnore
+    @Column(name = "phone_number", unique = true, length = 16)
+    private String phoneNumber;
+
+    @JsonIgnore
+    @Column(name = "phone_verified", nullable = false, columnDefinition = "boolean default false")
+    private boolean phoneVerified;
 
     private String password;
 

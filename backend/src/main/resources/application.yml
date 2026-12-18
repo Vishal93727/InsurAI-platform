@@ -146,6 +146,9 @@ platform:
     cors-allowed-origins: ${PLATFORM_CORS_ORIGINS:http://localhost:5173}
     # Fraud dashboard + its WebSocket + Swagger UI reachable without a token. Development only.
     open-dev-endpoints: ${PLATFORM_OPEN_DEV_ENDPOINTS:false}
+  sms:
+    gateway-url: ${PLATFORM_SMS_GATEWAY_URL:}
+    gateway-token: ${PLATFORM_SMS_GATEWAY_TOKEN:}
 
 # ---- portal module ---------------------------------------------------------------------------------------------
 supabase:

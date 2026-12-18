@@ -4,6 +4,7 @@ public class LoginRequest {
     private String email;       // optional
     private String employeeId;  // optional (new)
     private String password;    // required
+    private String phoneNumber;
 
     // Constructors
     public LoginRequest() {}
@@ -22,4 +23,7 @@ public class LoginRequest {
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+
+    public String getPhoneNumber() { return phoneNumber; }
+    public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
 }
