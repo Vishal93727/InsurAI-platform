@@ -50,15 +50,16 @@ class PhoneVerificationServiceTest {
 
     @BeforeEach
     void setUp() {
-        when(redis.opsForValue()).thenReturn(valueOperations);
-        when(redis.opsForHash()).thenReturn(hashOperations);
-        when(valueOperations.setIfAbsent(anyString(), eq("1"), eq(Duration.ofSeconds(60))))
-                .thenReturn(true);
         service = new PhoneVerificationService(redis, smsGateway, securityProperties());
     }
 
     @Test
     void sendsNormalizedRegistrationCodeAndStoresOnlyItsHash() {
+        when(redis.opsForValue()).thenReturn(valueOperations);
+        when(redis.opsForHash()).thenReturn(hashOperations);
+        when(valueOperations.setIfAbsent(anyString(), eq("1"), eq(Duration.ofSeconds(60))))
+                .thenReturn(true);
+
         String challengeId = service.sendRegistrationCode("+1 (415) 555-2671");
 
         assertTrue(challengeId.matches(
@@ -81,6 +82,7 @@ class PhoneVerificationServiceTest {
 
     @Test
     void rejectsAnotherCodeRequestDuringTheCooldown() {
+        when(redis.opsForValue()).thenReturn(valueOperations);
         when(valueOperations.setIfAbsent(anyString(), eq("1"), eq(Duration.ofSeconds(60))))
                 .thenReturn(false);
 
