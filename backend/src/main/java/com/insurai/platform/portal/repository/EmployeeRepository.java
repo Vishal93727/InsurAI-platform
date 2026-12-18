@@ -14,6 +14,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     // Find by employee ID
     Optional<Employee> findByEmployeeId(String employeeId);
 
+    Optional<Employee> findByPhoneNumber(String phoneNumber);
+
     // 🔹 New method for password reset functionality
     Optional<Employee> findByResetToken(String resetToken);
 }
